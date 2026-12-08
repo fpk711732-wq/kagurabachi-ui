@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>神乐钵 · 铸渊录 V1.0.0 — 全端本地预览工坊</title>
+<link rel="stylesheet" href="./styles/kb-tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: #14171f; color: #e8ecf2; min-height: 100vh;
+  }
+  .h-topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 8px 14px; background: rgba(15, 18, 26, 0.96); border-bottom: 1px solid rgba(255, 255, 255, 0.10); color: #f4f6f9;
+  }
+  .h-brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .h-dot { width: 8px; height: 8px; border-radius: 50%; background: #1d4ed8; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25); }
+  .h-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+  .h-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); max-width: 100%; overflow-x: auto; }
+  .h-seg button { border: 0; background: transparent; color: #c0c7d4; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .h-seg button[aria-pressed="true"] { background: #ffffff; color: #111318; }
+  .h-select {
+    background: rgba(255, 255, 255, 0.10); color: #f4f6f9; border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .h-select option { background: #181c26; color: #f4f6f9; }
+  .h-main { max-width: 1240px; margin: 0 auto; padding: 14px 12px 64px; display: grid; gap: 14px; }
+  .h-view[hidden] { display: none !important; }
+  .h-floor-col { max-width: 780px; margin: 0 auto; width: 100%; display: grid; gap: 12px; }
+  .h-prose-sheet {
+    background: #ffffff; color: #111318; border-radius: 20px; padding: 22px 26px;
+    border: 1px solid rgba(17, 19, 24, 0.08); box-shadow: 0 12px 34px rgba(17, 19, 24, 0.16);
+  }
+  .h-prose-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: #525866; padding-bottom: 10px; margin-bottom: 14px;
+    border-bottom: 1px solid rgba(17, 19, 24, 0.09);
+  }
+  .h-prose-body { font-family: "Songti SC", "Noto Serif SC", serif; font-size: 15.5px; line-height: 1.9; max-width: 38em; }
+  .h-prose-body p { margin: 0 0 12px; text-indent: 2em; }
+  .h-prose-body p:last-child { margin-bottom: 0; }
+  .h-iframe-sim { width: 100%; border: 0; background: transparent; border-radius: 20px; }
+  .h-sandbox-tip {
+    background: #f4f7f9; color: #111318; border-radius: 16px; padding: 16px 20px;
+    border: 1px solid rgba(29, 78, 216, 0.25); font-size: 13px; line-height: 1.7;
+  }
+  .h-composer { max-width: 780px; margin: 0 auto; width: 100%; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: grid; gap: 8px; }
+  #send_textarea { width: 100%; min-height: 62px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(148,163,184,.35); background: rgba(15,18,26,.82); color: #f4f6f9; font: 13px/1.6 inherit; }
+  #hiddenTavernHelperSim { display: none; width: 0; height: 0; border: 0; }
+  html.st-mobile-trap { -webkit-transform: translateZ(0); transform: translateZ(0); }
+  html.st-mobile-trap body { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; overflow-y: auto; }
+  html.st-scroll-trap { -webkit-transform: translateZ(0); transform: translateZ(0); }
+  html.st-scroll-trap body { min-height: 2200px; padding-top: 480px; }
+</style>
+<script>
+if (location.search.includes('st_mobile_trap=1')) document.documentElement.classList.add('st-mobile-trap');
+if (location.search.includes('st_scroll_trap=1')) document.documentElement.classList.add('st-scroll-trap');
+</script>
+</head>
+<body>
+  <iframe id="hiddenTavernHelperSim" title="模拟隐藏酒馆助手 0x0 子框"></iframe>
+
+  <header class="h-topbar">
+    <div class="h-brand"><span class="h-dot"></span><span>神乐钵 · 铸渊录 V1.0.0 预览工坊</span></div>
+    <div class="h-controls">
+      <div class="h-seg">
+        <button type="button" data-view="floor" aria-pressed="true">1. 正文 + 状态栏 + 全屏渊录</button>
+        <button type="button" data-view="creator" aria-pressed="false">2. 原创创角向导</button>
+        <button type="button" data-view="nav" aria-pressed="false">3. 卷首导航页</button>
+      </div>
+      <select id="savePicker" class="h-select" aria-label="切换测试存档">
+        <option value="regular">存档 A：常规起手 · 双城篇（黑川彻）</option>
+        <option value="if8">存档 B：IF·原创第八妖刀 · 乐座市（重伤警示）</option>
+        <option value="ifrep">存档 C：IF·替代酌摇持有者 · 京都篇</option>
+        <option value="sparse">存档 D：残缺旧档容错兜底测试</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="h-main">
+    <section class="h-view" id="viewFloor">
+      <div class="h-floor-col">
+        <article class="h-prose-sheet">
+          <div class="h-prose-head">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#111318"><span class="h-dot"></span>神乐钵 · 铸渊录</span>
+            <span id="proseMeta">阶段 1 · 01_序章与VS双城篇 · 东京暗巷</span>
+          </div>
+          <div class="h-prose-body" id="proseBody">
+            <p>九月下旬的细雨把涉谷外街的柏油路洗成一片泛青的冷铁色。喫茶店「ハル」的招牌还亮着暖黄的灯，门铃一响，带着湿气的冷风便卷进室内。</p>
+            <p>靠窗那张卡座里，穿黑色长风衣的青年正低头擦拭刀柄，脸颊上的旧疤在霓虹折射下若隐若现；对面叼着烟的男子笑眯眯地抬眼打量过你腰间的制式打刀，却没有挪开搭在桌沿的手。</p>
+          </div>
+        </article>
+
+        <div id="hudMount"></div>
+        <iframe id="simHudFrame" class="h-iframe-sim" style="height:560px;display:none" title="模拟楼层状态栏子框"></iframe>
+      </div>
+
+      <div class="h-composer">
+        <strong style="font-size:12px;opacity:.85">模拟酒馆顶层输入框（#send_textarea，点快捷行动或提交创角都会落在这里）</strong>
+        <textarea id="send_textarea" placeholder="尝试点击上方楼层状态栏里的「查探四周」「渊录全卷」「资料馆」，或切到创角页生成 <填卡>…"></textarea>
+      </div>
+    </section>
+
+    <section class="h-view" id="viewCreator" hidden></section>
+    <section class="h-view" id="viewNav" hidden></section>
+  </main>
+
+<script>
+  setTimeout(function () {
+    if (window.__KB_HARNESS_BOOTED__) return;
+    var box = document.getElementById('hudMount');
+    if (!box) return;
+    var tip = document.createElement('div');
+    tip.className = 'h-sandbox-tip';
+    var h = document.createElement('strong');
+    h.textContent = '当前预览环境限制了多文件模块加载';
+    var p1 = document.createElement('div');
+    p1.textContent = '编辑器自带的「沙盒预览」不会开放同目录下的 .mjs 脚本与知识库 JSON，所以动态状态栏无法在这个多文件入口里启动。';
+    var p2 = document.createElement('div');
+    p2.textContent = '请直接点开项目根目录下的单文件免服务器预览页 preview-sandbox.html，或者用本地 HTTP 服务打开本页。';
+    tip.appendChild(h); tip.appendChild(p1); tip.appendChild(p2);
+    box.replaceChildren(tip);
+  }, 900);
+</script>
+
+<script type="module">
+  import { mountNav } from './nav.mjs';
+  import { mountCreator } from './creator.mjs';
+  import { mountInlineHud } from './inline-hud.mjs';
+  import { mountPanel } from './panel.mjs';
+
+  window.__KB_HARNESS_BOOTED__ = true;
+  const baseHref = new URL('./', location.href).href;
+
+  const MOCK_SAVES = {
+    regular: {
+      meta: '阶段 1 · 01_序章与VS双城篇 · 东京暗巷',
+      data: {
+        _变量版本: '1.0.0',
+        世界进度: { 阶段编号: 1, 当前篇章: '01_序章与VS双城篇', 时间日期: '9月24日', 时段: '雨夜', 所在地点: '东京 · 喫茶店「ハル」外街', 已触发蝴蝶效应: {} },
+        主角档案: { 姓名: '黑川彻', 化名: '', 性别与年龄: '男 · 22 岁', 外貌特征: '短黑发，深灰风衣，左腕缠防磨护带', 出身阵营: '神奈备', 身份定位: '外围机动妖术师', 开局模式: '常规起手', 替代对象: '', 所持日元: 185000 },
+        身体与玄力: { 玄力档位: '稳健', 玄力备注: '玄力偏重凝练收束，适合附着刃背', 体能档位: '正常', 伤势档位: '轻伤', 伤势明细: '左前臂一道浅划伤（已包扎）' },
+        妖刀契约: { 持有妖刀: false, 契约状态: '无契约', 妖刀铭文: '', 刀身意象: '', 已知能力: '', 真域领悟: '未触及', 契约代价: '无' },
+        刃器与妖术: {
+          持有刃器: {
+            '神奈备制式打刀': { 类型: '真刀', 状态: '佩带', 说明: '高碳玄力传导钢，重心稳健' },
+            '备用胁差': { 类型: '短刀', 状态: '佩带', 说明: '暗巷近身防身短刃' },
+          },
+          固有妖术: { 名称: '铁砂缠流', 状态: '可用', 概述: '牵引微粒铁砂附着刀背或掌缘，辅助格挡与短距牵制。', 限制与代价: '大雨环境下散逸加快，连发消耗明显。' },
+          剑术与招式: {
+            '居合·断流': { 类别: '剑术流派', 掌握度: '熟练', 要诀: '借收鞘回弹瞬间贯注玄力斩开正面攻势', 消耗: '中低' },
+            '铁砂蔽目': { 类别: '妖术应用', 掌握度: '初窥', 要诀: '扬散细砂干扰视线半拍', 消耗: '低' },
+          },
+        },
+        随身器物: {
+          '神奈备外围通行证': { 类别: '情报凭证', 数量: 1, 说明: '仅限外围联络点核验' },
+          '止血绷带与消毒喷雾': { 类别: '医疗补给', 数量: 2, 说明: '应急处理刀伤' },
+        },
+        关键关系: {
+          '六平千矿': {
+            身份印象: '携神秘黑刀的寡言青年', 外貌特征: '黑发红瞳，左颊留有伤疤，黑色长风衣', 所属势力: '未知（?）',
+            对玩家态度: '警惕', 对玩家关系: '喫茶店内初次照面，察觉你是官方体系出身', 对他人关系: '与柴登吾同行，对日奈央保持礼貌',
+            心声: '「神奈备的人这么快摸到这里了？不过他眼神里没有那种把妖刀当工具的贪念，先看看他要干什么。」',
+            情报等级: '曾交谈',
+            战力情报: { 玄力印象: '极凝练且隐晦', 已知武装与术式: '腰佩一长一短两刀（长刀细节未知）', 未暴露底牌: '未知（?）' },
+            备注: '独立行动中',
+          },
+          '柴登吾': {
+            身份印象: '抽烟的散漫大叔', 外貌特征: '浅色短发，西装随性敞开', 所属势力: '未知（?）',
+            对玩家态度: '中立', 对玩家关系: '嘴上打哈哈，实则在掂量你的来路', 对他人关系: '护着千矿，像长辈兼搭档',
+            心声: '「蓟那边最近抽调了不少外围新人，这小子要是只是路过倒好，别卷进双城那摊浑水里。」',
+            情报等级: '初遇传闻',
+            战力情报: { 玄力印象: '未知（?）', 已知武装与术式: '未知（?）', 未暴露底牌: '未知（?）' },
+            备注: '',
+          },
+        },
+        行迹目标: {
+          进行中: {
+            '追查黑市妖刀风声': { 来源: '神奈备外围密令', 进度: '已抵达喫茶店「ハル」外围', 备注: '暂勿轻举妄动，先核实双城严一动向' },
+          },
+          已销账: {},
+        },
+      },
+    },
+    if8: {
+      meta: '阶段 2 · 02_乐座市篇 · IF·原创第八妖刀（重伤警示验证）',
+      data: {
+        _变量版本: '1.0.0',
+        世界进度: { 阶段编号: 2, 当前篇章: '02_乐座市篇', 时间日期: '11月9日', 时段: '深夜', 所在地点: '地下拍卖会场外走廊', 已触发蝴蝶效应: { '提前截停涟家货车': '在拍卖前夜迫使「涛」提前改变真打转运路线。' } },
+        主角档案: { 姓名: '雾岛朔', 化名: '白鸦', 性别与年龄: '女 · 24 岁', 外貌特征: '利落短发，藏青立领大衣，右手缠白布', 出身阵营: '民间刀匠后裔', 身份定位: '原创第八妖刀持有者', 开局模式: 'IF·原创第八妖刀', 替代对象: '', 所持日元: 42000 },
+        身体与玄力: { 玄力档位: '见底', 玄力备注: '连催妖刀导致经脉发冷发颤', 体能档位: '疲惫', 伤势档位: '重伤', 伤势明细: '右肩贯穿裂伤伴失血，左手虎口震裂' },
+        妖刀契约: { 持有妖刀: true, 契约状态: '已缔约', 妖刀铭文: '霜渡', 刀身意象: '银色寒鲤与细雪波纹', 已知能力: '寒溯（凝霜刀气）、镜映（冰雾错位）、封潮（迟滞玄力）', 真域领悟: '初窥', 契约代价: '丧失原有固有妖术' },
+        刃器与妖术: {
+          持有刃器: { '妖刀·霜渡': { 类型: '妖刀', 状态: '出鞘', 说明: '原创第八妖刀，刀鞘覆有细密霜纹' } },
+          固有妖术: { 名称: '听风辨位', 状态: '因命灭契约封印', 概述: '原可借气流辨识隐蔽杀气。', 限制与代价: '与霜渡缔约后永久封印。' },
+          剑术与招式: { '寒溯·斜返': { 类别: '妖刀奥义', 掌握度: '熟练', 要诀: '贴地横掠凝结薄霜反切下盘', 消耗: '较高' } },
+        },
+        随身器物: { '乐座市黑金请柬': { 类别: '情报凭证', 数量: 1, 说明: '经中间人弄到的伪造入场券' } },
+        关键关系: {
+          '香刈绯雪': {
+            身份印象: '脾气火爆的神奈备顶尖战力', 外貌特征: '刺猬头黑发，红黑外衣，周身隐约透出灼热炎气', 所属势力: '神奈备',
+            对玩家态度: '敌对', 对玩家关系: '把你当成来历不明的非法妖刀持有者，随时准备强行收缴', 对他人关系: '与多福搭档，急于抢回真打',
+            心声: '「又一把没登记过的妖刀？！先不管你是哪边的人，敢在拍卖场里挥刀就给我一起吃一记炎骨！」',
+            情报等级: '曾交手',
+            战力情报: { 玄力印象: '炽烈狂暴，逼近妖刀级破坏力', 已知武装与术式: '饿者之炎骨（已见右拳骨焰）', 未暴露底牌: '未知（?）' },
+            备注: '正面硬拼极度危险',
+          },
+        },
+        行迹目标: {
+          进行中: { '脱离会场包抄并止血': { 来源: '自身危机', 进度: '走廊东侧已封锁', 备注: '玄力见底，必须避免第二轮硬碰' } },
+          已销账: { '摸清真打展台位置': { 结果: '已完成', 备注: '确认被封在异空间「藏」深处' } },
+        },
+      },
+    },
+    ifrep: {
+      meta: '阶段 4 · 04_京都篇 · IF·替代酌摇位置（含 IF 豁免）',
+      data: {
+        _变量版本: '1.0.0',
+        世界进度: { 阶段编号: 4, 当前篇章: '04_京都篇', 时间日期: '11月21日', 时段: '黄昏', 所在地点: '京都杀戮酒店顶层回廊', 已触发蝴蝶效应: { '酌摇未落入毗灼之手': '由于你替代契约并活过仙沓寺之夜，京都战局攻守彻底改写。' } },
+        主角档案: { 姓名: '佐伯凛', 化名: '', 性别与年龄: '男 · 26 岁', 外貌特征: '灰蓝羽织配西装马甲，佩戴银框眼镜', 出身阵营: '京都旧剑道世家', 身份定位: '酌摇替代契约者', 开局模式: 'IF·替代原著持有者', 替代对象: '漆羽洋儿（酌摇契约位置）', 所持日元: -1 },
+        身体与玄力: { 玄力档位: '充盈', 玄力备注: '气息沉稳绵长', 体能档位: '精力充沛', 伤势档位: '完好', 伤势明细: '无' },
+        妖刀契约: { 持有妖刀: true, 契约状态: '已缔约', 妖刀铭文: '酌摇', 刀身意象: '两名无脸花魁与浮灯残影', 已知能力: '宴（感官眩晕幻觉）、遊（隔空操控物体）', 真域领悟: '未触及', 契约代价: 'IF 豁免：保留固有妖术' },
+        刃器与妖术: {
+          持有刃器: { '妖刀·酌摇': { 类型: '妖刀', 状态: '佩带', 说明: '随时可出鞘应对酒店混战' } },
+          固有妖术: { 名称: '墨线缚心', 状态: 'IF豁免可用', 概述: '以玄力墨线短暂标定敌人重心偏移。', 限制与代价: '须先目视敌方三息。' },
+          剑术与招式: { '白契流·一闪': { 类别: '剑术流派', 掌握度: '精研', 要诀: '反手纳刀旋柄拔斩，极速抢攻', 消耗: '中' } },
+        },
+        随身器物: { '酒店顶层房卡': { 类别: '情报凭证', 数量: 1, 说明: '通往天台应急梯' } },
+        关键关系: {
+          '战国与次郎': {
+            身份印象: '京都杀戮酒店支配人 · 礼玄一刀流剑客', 外貌特征: '一丝不苟的酒店经理礼服，神情老练克制', 所属势力: '京都杀戮酒店',
+            对玩家态度: '友善', 对玩家关系: '认可你守规矩的剑士气度', 对他人关系: '严守酒店中立规矩，护着员工与客人',
+            心声: '「好久没见过把白契流压得这么稳的年轻人了，今晚楼下怕是要见血。」',
+            情报等级: '曾交谈',
+            战力情报: { 玄力印象: '深藏不露', 已知武装与术式: '礼玄一刀流佩刀', 未暴露底牌: '未知（?）' },
+            备注: '',
+          },
+        },
+        行迹目标: {
+          进行中: { '护住伊织撤离酒店': { 来源: '现场突发', 进度: '卷墨小队正在汇合', 备注: '警惕毗灼突入大厅' } },
+          已销账: {},
+        },
+      },
+    },
+    sparse: {
+      meta: '残缺旧档测试（缺失多数字段 + 对象形态心声兼容）',
+      data: {
+        _变量版本: '0.9.0-legacy',
+        世界进度: { 阶段编号: 1, 当前篇章: '01_序章与VS双城篇' },
+        主角档案: { 姓名: '测试散人', 所持日元: -1 },
+        身体与玄力: { 玄力档位: '枯竭', 伤势档位: '濒死', 伤势明细: '胸口深斩伤' },
+        关键关系: {
+          '神秘剑客': {
+            对玩家态度: '警惕',
+            心声: { 当前情绪: '戒备', 未言之语: '这人快撑不住了，但手里还攥着刀柄。' },
+          },
+        },
+      },
+    },
+  };
+
+  const q = new URLSearchParams(location.search);
+  const initSaveKey = MOCK_SAVES[q.get('save')] ? q.get('save') : 'regular';
+  const savePicker = document.getElementById('savePicker');
+  savePicker.value = initSaveKey;
+  window.__KB_V1_MOCK_DATA__ = MOCK_SAVES[initSaveKey].data;
+  document.getElementById('proseMeta').textContent = MOCK_SAVES[initSaveKey].meta;
+
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  // 1) 在 HTTP 环境下用隐藏 0x0 子框模拟酒馆助手跨框挂载 panel.mjs；若受限则自动兜底直挂
+  if (isHttp) {
+    const hiddenSim = document.getElementById('hiddenTavernHelperSim');
+    hiddenSim.srcdoc = '<!doctype html><html><head><meta charset="utf-8"></head><body><script type="module">import { mountPanel } from "' + baseHref + 'panel.mjs"; mountPanel({ baseUrl: "' + baseHref + '", targetWindow: window.parent });<\/script></body></html>';
+    setTimeout(() => {
+      if (!window.__KB_V1_PANEL__) mountPanel({ baseUrl: baseHref, targetWindow: window });
+    }, 450);
+  } else {
+    mountPanel({ baseUrl: baseHref, targetWindow: window });
+  }
+
+  // 2) 楼层状态栏：默认直接挂载于 #hudMount（任意路径/预览器 100% 稳定显示）；加 ?sim_iframe=1 时走子框模拟
+  const hudModeParam = q.get('hud_mode') === 'overlay' ? 'overlay' : null;
+  let hudInst = null;
+  const hudMount = document.getElementById('hudMount');
+  const hudFrame = document.getElementById('simHudFrame');
+
+  if (isHttp && q.get('sim_iframe') === '1') {
+    hudMount.hidden = true;
+    hudFrame.style.display = 'block';
+    hudFrame.srcdoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><style>html,body{margin:0;padding:0;background:transparent}</style></head><body><div id="m"></div><script type="module">import { mountInlineHud } from "' + baseHref + 'inline-hud.mjs"; window.__HUD__ = mountInlineHud({ container: document.getElementById("m"), baseUrl: "' + baseHref + '", data: window.parent.__KB_V1_MOCK_DATA__, defaultMode: ' + JSON.stringify(hudModeParam) + ' });<\/script></body></html>';
+  } else {
+    hudInst = mountInlineHud({
+      container: hudMount,
+      baseUrl: baseHref,
+      data: window.__KB_V1_MOCK_DATA__,
+      defaultMode: hudModeParam,
+    });
+  }
+
+  savePicker.addEventListener('change', () => {
+    const pack = MOCK_SAVES[savePicker.value] || MOCK_SAVES.regular;
+    window.__KB_V1_MOCK_DATA__ = pack.data;
+    document.getElementById('proseMeta').textContent = pack.meta;
+    if (hudInst) hudInst.update(pack.data, { isLatest: true });
+    try {
+      if (hudFrame.contentWindow && hudFrame.contentWindow.__HUD__) {
+        hudFrame.contentWindow.__HUD__.update(pack.data, { isLatest: true });
+      }
+    } catch (_) {}
+    try {
+      if (window.__KB_V1_PANEL__) window.__KB_V1_PANEL__.refresh({ data: pack.data, isLatest: true });
+    } catch (_) {}
+  });
+
+  let crInst = null;
+  let navInst = null;
+
+  function switchView(v) {
+    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    document.getElementById('viewFloor').hidden = v !== 'floor';
+    document.getElementById('viewCreator').hidden = v !== 'creator';
+    document.getElementById('viewNav').hidden = v !== 'nav';
+    if (v === 'creator' && !crInst) {
+      crInst = mountCreator({
+        container: document.getElementById('viewCreator'),
+        baseUrl: baseHref,
+        embedded: true,
+        skipIntro: true,
+        onBackToNav: () => switchView('nav'),
+      });
+    }
+    if (v === 'nav' && !navInst) {
+      navInst = mountNav({
+        container: document.getElementById('viewNav'),
+        baseUrl: baseHref,
+        embedded: true,
+        onEnterCreator: () => switchView('creator'),
+      });
+    }
+  }
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+  if (q.get('view') === 'creator' || q.get('view') === 'nav') {
+    switchView(q.get('view'));
+  }
+
+  if (q.get('open_panel') === '1' || q.get('open_kb') === '1') {
+    const tryOpen = () => {
+      if (window.__KB_V1_PANEL__) {
+        if (q.get('open_kb') === '1') {
+          window.__KB_V1_PANEL__.open('kb', { cat: q.get('cat') || 'chars', data: window.__KB_V1_MOCK_DATA__ });
+        } else {
+          window.__KB_V1_PANEL__.open(q.get('tab') || 'overview', { data: window.__KB_V1_MOCK_DATA__ });
+        }
+        return;
+      }
+      setTimeout(tryOpen, 80);
+    };
+    setTimeout(tryOpen, 120);
+  }
+</script>
+</body>
+</html>

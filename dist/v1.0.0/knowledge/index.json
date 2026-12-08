@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "continuity": "manga-part1-ch1-112",
+  "counts": {
+    "chars": 35,
+    "blades": 6,
+    "sorcery": 18,
+    "factions": 7,
+    "world": 8,
+    "arcs": 14
+  },
+  "shards": {
+    "chars": "knowledge/chars.json",
+    "blades": "knowledge/blades.json",
+    "sorcery": "knowledge/sorcery.json",
+    "factions": "knowledge/factions.json",
+    "world": "knowledge/world.json",
+    "arcs": "knowledge/arcs.json"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "title": "神乐钵 · 铸渊录",
+  "continuity": "manga-part1-ch1-112",
+  "releasePath": "dist/v1.0.0/",
+  "desktopBreakpointPx": 560,
+  "timeoutMs": 8000,
+  "counts": {
+    "chars": 35,
+    "blades": 6,
+    "sorcery": 18,
+    "factions": 7,
+    "world": 8,
+    "arcs": 14
+  },
+  "assets": [
+    "kb_nav_light.jpg",
+    "kb_nav_dark.jpg",
+    "kb_creator_bg.jpg",
+    "kb_center_default.png"
+  ],
+  "mobileAdapted": true
+}
